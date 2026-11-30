@@ -21,7 +21,20 @@ export async function POST(request: NextRequest) {
     const ip = getClientIp(request);
     console.log(`Admin login attempt from IP: ${ip}`);
 
-    const rateLimitResult = await checkRateLimit(adminAuthRateLimiter, ip, 'admin auth');
+    const rateLimitResult = await checkRateLimit(adminAuthRateLimiter, ip, 'admin auth', {
+      failClosed: true,
+    });
+
+    // Without a working limiter, login attempts are refused rather than left unlimited
+    if (rateLimitResult?.unavailable) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Login is temporarily unavailable. Please try again later.',
+        },
+        { status: 503, headers: { 'Retry-After': '60' } }
+      );
+    }
 
     if (rateLimitResult && !rateLimitResult.success) {
       return NextResponse.json(

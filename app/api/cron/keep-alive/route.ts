@@ -30,6 +30,7 @@ export async function GET(request: NextRequest) {
     const redis = new Redis({
       url: process.env.UPSTASH_REDIS_REST_URL!,
       token: process.env.UPSTASH_REDIS_REST_TOKEN!,
+      enableTelemetry: false,
     });
 
     const key = 'keepalive:last_ping';
