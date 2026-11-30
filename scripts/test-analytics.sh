@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Test script for Admin Analytics API (including Match Analytics)
-# Run this after starting the dev server with: npm run dev
+# Run this after starting the dev server with: pnpm dev
 #
 # This tests the admin analytics endpoint: GET /api/admin/analytics
 # The endpoint returns both general analytics and match analytics
@@ -196,7 +196,7 @@ else
     if ! curl -s --max-time 5 "$BASE_URL" > /dev/null 2>&1; then
         echo -e "${RED}✗ Cannot connect to dev server at $BASE_URL${NC}"
         echo ""
-        echo "Please start the dev server with: npm run dev"
+        echo "Please start the dev server with: pnpm dev"
         echo ""
         exit 1
     fi

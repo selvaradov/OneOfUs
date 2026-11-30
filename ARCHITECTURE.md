@@ -448,13 +448,13 @@ Each grading response includes an AI-generated example response for the same sce
 
 ```bash
 # Install dependencies
-npm install
+pnpm install
 
 # Set up environment
 cp .env.example .env.local
 
 # Run dev server
-npm run dev
+pnpm dev
 
 # Initialize local database (optional)
 curl -X POST http://localhost:3000/api/init-db

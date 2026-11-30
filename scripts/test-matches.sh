@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Test script for 1v1 Match Mode API
-# Run this after starting the dev server with: npm run dev
+# Run this after starting the dev server with: pnpm dev
 #
 # Usage: ./scripts/test-matches.sh [base_url]
 # Example: ./scripts/test-matches.sh http://localhost:3000

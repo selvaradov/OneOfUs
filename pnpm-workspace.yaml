@@ -1,0 +1,11 @@
+# Security fixes newer than the 7 day minimumReleaseAge (GHSA-47w4-pcfr-c689, GHSA-4mjg-j935-75w4, GHSA-68ff-r5pp-v2p3)
+minimumReleaseAgeExclude:
+  - '@upstash/redis@1.41.1'
+  - '@upstash/ratelimit@2.2.4'
+
+# These ship prebuilt binaries, so their install scripts are not needed
+allowBuilds:
+  bufferutil: false
+  esbuild: false
+  sharp: false
+  unrs-resolver: false

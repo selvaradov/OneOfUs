@@ -7,13 +7,13 @@
  *
  * Usage:
  *   # Reset all game history
- *   npx tsx scripts/reset-history.ts --all
+ *   pnpm tsx scripts/reset-history.ts --all
  *
  *   # Reset history for a specific user
- *   npx tsx scripts/reset-history.ts --user-id <uuid>
+ *   pnpm tsx scripts/reset-history.ts --user-id <uuid>
  *
  *   # Reset all history and clean up orphaned matches
- *   npx tsx scripts/reset-history.ts --all --clean-matches
+ *   pnpm tsx scripts/reset-history.ts --all --clean-matches
  *
  * Safety notes:
  * - game_sessions.user_id has ON DELETE CASCADE, so deleting users deletes their sessions. But this script does not delete users.
@@ -186,7 +186,7 @@ function parseArgs(): ResetOptions {
       case '--help':
       case '-h':
         console.log(`
-Usage: npx tsx scripts/reset-history.ts [options]
+Usage: pnpm tsx scripts/reset-history.ts [options]
 
 Options:
   --user-id <uuid>    Reset history for a specific user (UUID)
@@ -197,16 +197,16 @@ Options:
 
 Examples:
   # See what would be deleted for a user
-  npx tsx scripts/reset-history.ts --user-id abc123... --dry-run
+  pnpm tsx scripts/reset-history.ts --user-id abc123... --dry-run
 
   # Reset history for a specific user
-  npx tsx scripts/reset-history.ts --user-id abc123...
+  pnpm tsx scripts/reset-history.ts --user-id abc123...
 
   # Reset all history and clean up matches
-  npx tsx scripts/reset-history.ts --all --clean-matches
+  pnpm tsx scripts/reset-history.ts --all --clean-matches
 
   # Dry run of full reset
-  npx tsx scripts/reset-history.ts --all --clean-matches --dry-run
+  pnpm tsx scripts/reset-history.ts --all --clean-matches --dry-run
         `);
         process.exit(0);
         break;

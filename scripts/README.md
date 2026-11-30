@@ -25,8 +25,8 @@ This blocks commits if TypeScript errors or linting issues exist. Once enabled, 
 **Running full lint (recommended occasionally):**
 
 ```bash
-npm run lint          # Check entire codebase
-npm run lint -- --fix # Auto-fix issues in entire codebase
+pnpm lint          # Check entire codebase
+pnpm lint --fix # Auto-fix issues in entire codebase
 ```
 
 ---
@@ -38,7 +38,7 @@ npm run lint -- --fix # Auto-fix issues in entire codebase
 ./scripts/check-types.sh
 
 # 2. Run linter
-npm run lint
+pnpm lint
 
 # 3. Run tests
 ./scripts/test-database.sh
@@ -86,7 +86,7 @@ Tests all database endpoints with actual API calls.
 
 ```bash
 # Start dev server first
-npm run dev
+pnpm dev
 
 # Run tests in another terminal
 ./scripts/test-database.sh
@@ -139,7 +139,7 @@ Tests the admin dashboard analytics endpoint (includes both general and match an
 **Prerequisites:**
 
 - `ADMIN_DASHBOARD_PASSWORD` set in `.env.local`
-- Dev server running (`npm run dev`)
+- Dev server running (`pnpm dev`)
 
 ### `setup-git-hooks.sh` - Install Pre-Commit Hooks
 
@@ -178,7 +178,7 @@ Quick check that all files and configuration are in place.
 ```bash
 ./scripts/setup-git-hooks.sh  # Enable pre-commit checks (recommended)
 ./scripts/verify-setup.sh     # Check configuration
-npm run dev                    # Start server
+pnpm dev                    # Start server
 ./scripts/test-database.sh    # Run tests
 ```
 
@@ -186,7 +186,7 @@ npm run dev                    # Start server
 
 ```bash
 ./scripts/check-types.sh      # Type check (REQUIRED)
-npm run lint                  # Linter (REQUIRED)
+pnpm lint                  # Linter (REQUIRED)
 ./scripts/test-database.sh    # Verify nothing broke (recommended)
 
 # If checks pass:
@@ -268,8 +268,8 @@ Many linting issues can be auto-fixed:
 
 ```bash
 # Fix auto-fixable issues
-npm run lint -- --fix
+pnpm lint --fix
 
 # Then address remaining issues manually
-npm run lint
+pnpm lint
 ```

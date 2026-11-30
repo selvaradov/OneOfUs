@@ -187,7 +187,7 @@ else
     echo -e "${RED}✗ Some tests failed${NC}"
     echo ""
     echo "Troubleshooting:"
-    echo "1. Make sure dev server is running: npm run dev"
+    echo "1. Make sure dev server is running: pnpm dev"
     echo "2. Check that database was initialized: curl -X POST http://localhost:3000/api/init-db"
     echo "3. Verify POSTGRES_URL in .env.local is set"
     echo "4. Check console logs for database connection errors"

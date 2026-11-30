@@ -89,7 +89,7 @@ if curl -s http://localhost:3000 > /dev/null 2>&1; then
     echo -e "   ${GREEN}✓${NC} Dev server is running at http://localhost:3000"
 else
     echo -e "   ${YELLOW}⚠${NC}  Dev server is not running"
-    echo -e "   ${YELLOW}→${NC} Start with: npm run dev"
+    echo -e "   ${YELLOW}→${NC} Start with: pnpm dev"
 fi
 echo ""
 
@@ -104,7 +104,7 @@ if [ $ISSUES -eq 0 ]; then
         echo -e "   ${GREEN}✓${NC} Database endpoint is protected (production mode)"
     elif [ -z "$RESPONSE" ]; then
         echo -e "   ${YELLOW}⚠${NC}  Cannot test - dev server not running"
-        echo -e "   ${YELLOW}→${NC} Start server: npm run dev"
+        echo -e "   ${YELLOW}→${NC} Start server: pnpm dev"
     else
         echo -e "   ${RED}✗${NC} Database connection issue (HTTP $RESPONSE)"
         echo -e "   ${YELLOW}→${NC} Run: curl -X POST http://localhost:3000/api/init-db"

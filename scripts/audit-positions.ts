@@ -7,16 +7,16 @@
  *
  * Usage:
  *   # Check local database (uses .env.local by default)
- *   npx tsx scripts/audit-positions.ts
+ *   pnpm tsx scripts/audit-positions.ts
  *
  *   # Check production database
- *   npx tsx scripts/audit-positions.ts --db-url <postgres-url>
+ *   pnpm tsx scripts/audit-positions.ts --db-url <postgres-url>
  *
  *   # Show detailed examples of invalid sessions
- *   npx tsx scripts/audit-positions.ts --verbose
+ *   pnpm tsx scripts/audit-positions.ts --verbose
  *
  *   # Export invalid sessions to JSON
- *   npx tsx scripts/audit-positions.ts --export invalid-sessions.json
+ *   pnpm tsx scripts/audit-positions.ts --export invalid-sessions.json
  */
 
 import { createPool } from '@vercel/postgres';
@@ -260,7 +260,7 @@ function parseArgs(): AuditOptions {
       case '--help':
       case '-h':
         console.log(`
-Usage: npx tsx scripts/audit-positions.ts [options]
+Usage: pnpm tsx scripts/audit-positions.ts [options]
 
 Audit game sessions for invalid position values that don't match VALID_POSITIONS.
 
@@ -272,16 +272,16 @@ Options:
 
 Examples:
   # Check local database (uses .env.local)
-  npx tsx scripts/audit-positions.ts
+  pnpm tsx scripts/audit-positions.ts
 
   # Check with verbose output
-  npx tsx scripts/audit-positions.ts --verbose
+  pnpm tsx scripts/audit-positions.ts --verbose
 
   # Check production database
-  npx tsx scripts/audit-positions.ts --db-url "postgres://user:pass@host/db"
+  pnpm tsx scripts/audit-positions.ts --db-url "postgres://user:pass@host/db"
 
   # Check production and export results
-  npx tsx scripts/audit-positions.ts --db-url <prod-url> --export invalid.json
+  pnpm tsx scripts/audit-positions.ts --db-url <prod-url> --export invalid.json
         `);
         process.exit(0);
       default:

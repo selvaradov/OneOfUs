@@ -27,7 +27,7 @@ STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(ts|
 
 if [ -n "$STAGED_FILES" ]; then
     # Format files
-    npx prettier --write $STAGED_FILES
+    pnpm exec prettier --write $STAGED_FILES
 
     # Re-add formatted files to staging
     git add $STAGED_FILES
@@ -54,17 +54,17 @@ echo ""
 
 # Run linter ONLY on staged files (much faster, ~70% speedup)
 # Note: TypeScript check above catches cross-file type issues
-# For full lint: npm run lint
+# For full lint: pnpm lint
 echo "🔍 Running ESLint on staged files..."
 STAGED_TS_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(ts|tsx|js|jsx)$' || true)
 
 if [ -n "$STAGED_TS_FILES" ]; then
-    if ! npx eslint --cache --cache-location .eslintcache $STAGED_TS_FILES; then
+    if ! pnpm exec eslint --cache --cache-location .eslintcache $STAGED_TS_FILES; then
         echo ""
         echo "❌ Commit blocked: Fix linting errors first"
         echo ""
         echo "Try auto-fixing issues:"
-        echo "  npx eslint --fix $STAGED_TS_FILES"
+        echo "  pnpm exec eslint --fix $STAGED_TS_FILES"
         echo ""
         echo "To bypass this check (not recommended):"
         echo "  git commit --no-verify"
@@ -95,7 +95,7 @@ echo ""
 echo "Performance: ~3-5s per commit (70% faster than linting entire codebase)"
 echo ""
 echo "To run full lint occasionally:"
-echo "  npm run lint"
+echo "  pnpm lint"
 echo ""
 echo "To bypass the hook (not recommended):"
 echo "  git commit --no-verify"

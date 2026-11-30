@@ -69,14 +69,14 @@ _The remainder of this README and most of the project's code is co-written with 
 # Clone and install
 git clone https://github.com/selvaradov/OneOfUs.git
 cd OneOfUs
-npm install
+pnpm install
 
 # Set up environment
 cp .env.example .env.local
 # Edit .env.local with your API keys
 
 # Run locally
-npm run dev
+pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
@@ -109,9 +109,9 @@ curl -X POST https://oneofus.vercel.app/api/init-db \
 ## Development
 
 ```bash
-npm run dev          # Start dev server
-npm run build        # Production build
-npm run lint         # Run linter
+pnpm dev          # Start dev server
+pnpm build        # Production build
+pnpm lint         # Run linter
 
 # Quality checks
 ./scripts/check-types.sh      # TypeScript validation

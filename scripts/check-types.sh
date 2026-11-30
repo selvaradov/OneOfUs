@@ -29,7 +29,7 @@ echo ""
 
 # Run TypeScript compiler in check mode
 echo "Checking TypeScript files..."
-if npx tsc --noEmit --project "$TSCONFIG" --pretty 2>&1; then
+if pnpm exec tsc --noEmit --project "$TSCONFIG" --pretty 2>&1; then
     echo ""
     echo -e "${GREEN}✓ TypeScript check passed!${NC}"
     echo "No type errors or syntax issues found."
