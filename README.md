@@ -112,6 +112,7 @@ curl -X POST https://oneofus.vercel.app/api/init-db \
 pnpm dev          # Start dev server
 pnpm build        # Production build
 pnpm lint         # Run linter
+pnpm test         # Unit tests (Vitest)
 
 # Quality checks
 ./scripts/check-types.sh      # TypeScript validation

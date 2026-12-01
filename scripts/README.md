@@ -25,8 +25,8 @@ This blocks commits if TypeScript errors or linting issues exist. Once enabled, 
 **Running full lint (recommended occasionally):**
 
 ```bash
-pnpm lint          # Check entire codebase
-pnpm lint --fix # Auto-fix issues in entire codebase
+pnpm lint        # Check entire codebase
+pnpm lint --fix  # Auto-fix issues in entire codebase
 ```
 
 ---
@@ -41,12 +41,21 @@ pnpm lint --fix # Auto-fix issues in entire codebase
 pnpm lint
 
 # 3. Run tests
+pnpm test
 ./scripts/test-database.sh
 
 # 4. If checks pass, commit
 git add .
 git commit -m "Your message"
 ```
+
+## Unit Tests
+
+`pnpm test` runs the Vitest suite in `tests/` (`pnpm test:watch` reruns on changes). It needs no server, database or Redis: network calls and Next.js navigation are mocked.
+
+- `tests/lib/`: rate limit helper, admin token store, game round selection
+- `tests/api/`: admin login route, including refusing logins when the rate limiter is down
+- `tests/components/`: admin page login flow, game page rounds and onboarding, sessions table geolocation lookups
 
 ## Available Scripts
 
@@ -178,7 +187,7 @@ Quick check that all files and configuration are in place.
 ```bash
 ./scripts/setup-git-hooks.sh  # Enable pre-commit checks (recommended)
 ./scripts/verify-setup.sh     # Check configuration
-pnpm dev                    # Start server
+pnpm dev                      # Start server
 ./scripts/test-database.sh    # Run tests
 ```
 
@@ -186,7 +195,8 @@ pnpm dev                    # Start server
 
 ```bash
 ./scripts/check-types.sh      # Type check (REQUIRED)
-pnpm lint                  # Linter (REQUIRED)
+pnpm lint                     # Linter (REQUIRED)
+pnpm test                     # Unit tests (REQUIRED)
 ./scripts/test-database.sh    # Verify nothing broke (recommended)
 
 # If checks pass:
