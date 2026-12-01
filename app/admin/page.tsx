@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { AdminGameSession, AdminAnalytics, MatchAnalytics } from '@/lib/types';
+import { clearAdminToken, setAdminToken, useAdminToken } from '@/lib/admin-token';
 import SessionsTable from '@/components/admin/SessionsTable';
 import AnalyticsCards from '@/components/admin/AnalyticsCards';
 import MatchAnalyticsCards from '@/components/admin/MatchAnalyticsCards';
@@ -10,7 +11,7 @@ import FilterBar from '@/components/admin/FilterBar';
 import ExportButton from '@/components/admin/ExportButton';
 
 // Login component
-function AdminLogin({ onAuth }: { onAuth: (token: string) => void }) {
+function AdminLogin() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -34,8 +35,7 @@ function AdminLogin({ onAuth }: { onAuth: (token: string) => void }) {
 
       if (data.success && data.token) {
         console.log('Login successful, storing token');
-        sessionStorage.setItem('admin_token', data.token);
-        onAuth(data.token);
+        setAdminToken(data.token);
       } else {
         console.error('Login failed:', data.error);
         setError(data.error || 'Authentication failed');
@@ -90,8 +90,7 @@ function AdminLogin({ onAuth }: { onAuth: (token: string) => void }) {
 
 // Main dashboard
 export default function AdminDashboard() {
-  const [authenticated, setAuthenticated] = useState(false);
-  const [token, setToken] = useState<string | null>(null);
+  const token = useAdminToken();
   const [sessions, setSessions] = useState<AdminGameSession[]>([]);
   const [analytics, setAnalytics] = useState<AdminAnalytics | null>(null);
   const [matchAnalytics, setMatchAnalytics] = useState<MatchAnalytics | null>(null);
@@ -114,18 +113,9 @@ export default function AdminDashboard() {
     dateTo: '',
   });
 
-  // Check for existing token on mount
-  useEffect(() => {
-    const storedToken = sessionStorage.getItem('admin_token');
-    if (storedToken) {
-      setToken(storedToken);
-      setAuthenticated(true);
-    }
-  }, []);
-
   // Fetch analytics on auth
   useEffect(() => {
-    if (!authenticated || !token) return;
+    if (!token) return;
 
     let cancelled = false;
 
@@ -136,7 +126,7 @@ export default function AdminDashboard() {
         });
 
         if (response.status === 401) {
-          handleLogout();
+          clearAdminToken();
           return;
         }
 
@@ -157,11 +147,11 @@ export default function AdminDashboard() {
     return () => {
       cancelled = true;
     };
-  }, [authenticated, token]);
+  }, [token]);
 
   // Fetch sessions when filters or page change
   useEffect(() => {
-    if (!authenticated || !token) return;
+    if (!token) return;
 
     let cancelled = false;
 
@@ -198,7 +188,7 @@ export default function AdminDashboard() {
         });
 
         if (response.status === 401) {
-          handleLogout();
+          clearAdminToken();
           return;
         }
 
@@ -227,21 +217,10 @@ export default function AdminDashboard() {
     return () => {
       cancelled = true;
     };
-  }, [authenticated, token, filters, page]);
+  }, [token, filters, page]);
 
-  const handleAuth = (newToken: string) => {
-    setToken(newToken);
-    setAuthenticated(true);
-  };
-
-  const handleLogout = () => {
-    sessionStorage.removeItem('admin_token');
-    setAuthenticated(false);
-    setToken(null);
-  };
-
-  if (!authenticated) {
-    return <AdminLogin onAuth={handleAuth} />;
+  if (!token) {
+    return <AdminLogin />;
   }
 
   const totalPages = Math.ceil(totalCount / limit);
@@ -254,7 +233,7 @@ export default function AdminDashboard() {
           <div className="flex justify-between items-center">
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Admin Dashboard</h1>
             <button
-              onClick={handleLogout}
+              onClick={clearAdminToken}
               className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
             >
               Logout
@@ -326,15 +305,13 @@ export default function AdminDashboard() {
 
           {/* Controls */}
           <div className="space-y-4 my-6">
-            <FilterBar filters={filters} onFilterChange={setFilters} token={token || undefined} />
-            {token && (
-              <div className="flex items-center gap-3">
-                <ExportButton token={token} />
-                <span className="text-xs text-gray-500 dark:text-gray-400">
-                  Exports all records (filters apply only to table display)
-                </span>
-              </div>
-            )}
+            <FilterBar filters={filters} onFilterChange={setFilters} token={token} />
+            <div className="flex items-center gap-3">
+              <ExportButton token={token} />
+              <span className="text-xs text-gray-500 dark:text-gray-400">
+                Exports all records (filters apply only to table display)
+              </span>
+            </div>
           </div>
 
           {/* Error Message */}
@@ -351,7 +328,7 @@ export default function AdminDashboard() {
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
             <p className="mt-2 text-gray-600 dark:text-gray-400">Loading sessions...</p>
           </div>
-        ) : token ? (
+        ) : (
           <>
             <SessionsTable
               sessions={sessions}
@@ -389,10 +366,6 @@ export default function AdminDashboard() {
               </div>
             )}
           </>
-        ) : (
-          <div className="text-center py-12 text-gray-600 dark:text-gray-400">
-            Please log in to view sessions.
-          </div>
         )}
       </div>
     </div>

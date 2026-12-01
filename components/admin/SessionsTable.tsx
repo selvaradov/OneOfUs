@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { AdminGameSession, GeolocationData } from '@/lib/types';
 
 interface SessionsTableProps {
@@ -58,7 +58,7 @@ function SortableHeader({
 export default function SessionsTable({ sessions, token, sortBy, sortOrder }: SessionsTableProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [geolocations, setGeolocations] = useState<Map<string, GeolocationData>>(new Map());
-  const [loadingGeo, setLoadingGeo] = useState(false);
+  const requestedIps = useRef(new Set<string>());
   const [clientSortBy, setClientSortBy] = useState<'created_at' | 'score' | 'detected'>(sortBy);
   const [clientSortOrder, setClientSortOrder] = useState<'ASC' | 'DESC'>(sortOrder);
 
@@ -94,55 +94,58 @@ export default function SessionsTable({ sessions, token, sortBy, sortOrder }: Se
     }
   };
 
-  const fetchGeolocations = useCallback(async () => {
-    if (loadingGeo) return;
-
-    const ipsToFetch = sessions
-      .filter((s) => s.ip_address && s.ip_address !== 'unknown')
-      .map((s) => s.ip_address)
-      .filter((ip) => !geolocations.has(ip));
+  // Fetch geolocation data for visible sessions, asking for each IP only once
+  useEffect(() => {
+    const ipsToFetch = [
+      ...new Set(
+        sessions
+          .map((s) => s.ip_address)
+          .filter((ip) => ip && ip !== 'unknown' && !requestedIps.current.has(ip))
+      ),
+    ];
 
     if (ipsToFetch.length === 0) return;
 
-    setLoadingGeo(true);
+    ipsToFetch.forEach((ip) => requestedIps.current.add(ip));
+    // Failed lookups are retried the next time the sessions change
+    const forgetRequest = () => ipsToFetch.forEach((ip) => requestedIps.current.delete(ip));
 
-    try {
-      // Use our server-side API to avoid mixed content issues
-      const uniqueIps = [...new Set(ipsToFetch)];
-      const response = await fetch('/api/admin/geolocation', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ ips: uniqueIps }),
-      });
+    const fetchGeolocations = async () => {
+      try {
+        // Use our server-side API to avoid mixed content issues
+        const response = await fetch('/api/admin/geolocation', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ ips: ipsToFetch }),
+        });
 
-      if (!response.ok) {
-        console.error('Geolocation API error:', response.status);
-        return;
-      }
-
-      const data = await response.json();
-      if (data.success && data.geolocations) {
-        const newGeolocations = new Map(geolocations);
-        for (const [ip, geo] of Object.entries(data.geolocations)) {
-          newGeolocations.set(ip, geo as GeolocationData);
+        if (!response.ok) {
+          console.error('Geolocation API error:', response.status);
+          forgetRequest();
+          return;
         }
-        setGeolocations(newGeolocations);
-      }
-    } catch (err) {
-      console.error('Geolocation fetch error:', err);
-    } finally {
-      setLoadingGeo(false);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessions, token]);
 
-  // Fetch geolocation data for visible sessions
-  useEffect(() => {
+        const data = await response.json();
+        if (data.success && data.geolocations) {
+          setGeolocations((current) => {
+            const merged = new Map(current);
+            for (const [ip, geo] of Object.entries(data.geolocations)) {
+              merged.set(ip, geo as GeolocationData);
+            }
+            return merged;
+          });
+        }
+      } catch (err) {
+        console.error('Geolocation fetch error:', err);
+        forgetRequest();
+      }
+    };
+
     fetchGeolocations();
-  }, [fetchGeolocations]);
+  }, [sessions, token]);
 
   const toggleExpand = (id: string) => {
     setExpandedId(expandedId === id ? null : id);

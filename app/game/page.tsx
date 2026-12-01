@@ -1,11 +1,11 @@
 'use client';
 
-import { useState, useEffect, Suspense, useRef } from 'react';
+import { useState, useEffect, useEffectEvent, Suspense, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Prompt, PoliticalPosition, GameSession } from '@/lib/types';
-import { getRandomPromptForRegion, getPromptById, getPromptRegion } from '@/lib/prompts';
+import { PoliticalPosition, GameSession } from '@/lib/types';
+import { pickRound } from '@/lib/game-round';
 import { hasCompletedOnboarding, getUserAlignment } from '@/lib/storage';
-import { getPositionDescription, getExampleFigures, Region } from '@/lib/positionDescriptions';
+import { getPositionDescription, getExampleFigures } from '@/lib/positionDescriptions';
 import OnboardingModal from '@/components/OnboardingModal';
 import Navbar from '@/components/Navbar';
 import DartingLoader from '@/components/DartingLoader';
@@ -32,21 +32,24 @@ function GameContent() {
   const matchId = searchParams.get('matchId');
   const matchPromptId = searchParams.get('promptId');
   const matchPosition = searchParams.get('position') as PoliticalPosition | null;
-  const [showOnboarding, setShowOnboarding] = useState(false);
-  const [prompt, setPrompt] = useState<Prompt | null>(null);
-  const [assignedPosition, setAssignedPosition] = useState<PoliticalPosition | null>(null);
-  const [promptRegion, setPromptRegion] = useState<Region | undefined>(undefined);
+  const isMatchMode = Boolean(matchId);
+  const matchRound =
+    isMatchMode && matchPromptId && matchPosition
+      ? { promptId: matchPromptId, position: matchPosition }
+      : null;
+
+  // This component only renders in the browser (useSearchParams under Suspense),
+  // so the initial state can read localStorage and pick a random prompt
+  const [showOnboarding, setShowOnboarding] = useState(() => !hasCompletedOnboarding());
+  const [round, setRound] = useState(() => pickRound(getUserAlignment()?.country, matchRound));
+  const { prompt, position: assignedPosition, region: promptRegion } = round;
   const [userResponse, setUserResponse] = useState('');
+  const charCount = userResponse.length;
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [charCount, setCharCount] = useState(0);
   const [loadingMessage, setLoadingMessage] = useState('');
-  const [refreshTrigger, setRefreshTrigger] = useState(0);
-  const [startTime, setStartTime] = useState<number>(0);
+  const [startTime, setStartTime] = useState(() => Date.now());
   const [showTooltip, setShowTooltip] = useState(false);
   const tooltipRef = useRef<HTMLDivElement>(null);
-
-  // Match mode state
-  const isMatchMode = Boolean(matchId);
 
   // Close tooltip when clicking outside
   useEffect(() => {
@@ -61,70 +64,27 @@ function GameContent() {
     }
   }, [showTooltip]);
 
-  // Check onboarding status and load prompt
-  useEffect(() => {
-    const completed = hasCompletedOnboarding();
-    setShowOnboarding(!completed);
-
-    // Get user's country for region-based prompt selection
-    const userAlignment = getUserAlignment();
-    const userCountry = userAlignment?.country;
-
-    // If in match mode, use the specific prompt and position
-    if (isMatchMode && matchPromptId && matchPosition) {
-      const matchPrompt = getPromptById(matchPromptId);
-      if (matchPrompt) {
-        setPrompt(matchPrompt);
-        setAssignedPosition(matchPosition);
-        setPromptRegion(getPromptRegion(matchPrompt));
-      } else {
-        // Fallback to random if prompt not found
-        console.error('Match prompt not found:', matchPromptId);
-        const randomPrompt = getRandomPromptForRegion(userCountry);
-        setPrompt(randomPrompt);
-        setPromptRegion(getPromptRegion(randomPrompt));
-        if (randomPrompt.positions.length > 0) {
-          const randomIndex = Math.floor(Math.random() * randomPrompt.positions.length);
-          setAssignedPosition(randomPrompt.positions[randomIndex]);
-        }
-      }
-    } else {
-      // Regular mode: load a random prompt based on user's region
-      const randomPrompt = getRandomPromptForRegion(userCountry);
-      setPrompt(randomPrompt);
-      setPromptRegion(getPromptRegion(randomPrompt));
-
-      // Randomly assign a position from available positions
-      if (randomPrompt.positions.length > 0) {
-        const randomIndex = Math.floor(Math.random() * randomPrompt.positions.length);
-        setAssignedPosition(randomPrompt.positions[randomIndex]);
-      }
-    }
-
-    // Reset form state and start timer
+  // Pick a new prompt and reset the response and timer
+  const startNewRound = () => {
+    setRound(pickRound(getUserAlignment()?.country, matchRound));
     setUserResponse('');
-    setCharCount(0);
     setStartTime(Date.now());
-  }, [refreshTrigger, isMatchMode, matchPromptId, matchPosition]);
+  };
 
   // Listen for new prompt event
+  const onNewPrompt = useEffectEvent(startNewRound);
   useEffect(() => {
-    const handleNewPrompt = () => {
-      setRefreshTrigger((prev) => prev + 1);
-    };
-
-    window.addEventListener('newPrompt', handleNewPrompt);
-    return () => window.removeEventListener('newPrompt', handleNewPrompt);
+    window.addEventListener('newPrompt', onNewPrompt);
+    return () => window.removeEventListener('newPrompt', onNewPrompt);
   }, []);
 
   const handleResponseChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const text = e.target.value;
     setUserResponse(text);
-    setCharCount(text.length);
   };
 
   const handleSubmit = async () => {
-    if (!prompt || !assignedPosition || !userResponse.trim()) return;
+    if (!assignedPosition || !userResponse.trim()) return;
 
     // Select random loading message
     const randomMessage = LOADING_MESSAGES[Math.floor(Math.random() * LOADING_MESSAGES.length)];
@@ -251,10 +211,10 @@ function GameContent() {
     }
   };
 
-  const isOverLimit = prompt ? charCount > prompt.charLimit : false;
+  const isOverLimit = charCount > prompt.charLimit;
   const canSubmit = assignedPosition && userResponse.trim() && !isOverLimit && !isSubmitting;
 
-  if (!prompt || !assignedPosition) {
+  if (!assignedPosition) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-lg text-gray-600">Loading...</div>
@@ -265,7 +225,7 @@ function GameContent() {
   const handleOnboardingComplete = () => {
     setShowOnboarding(false);
     // Refresh the prompt now that we have the user's region
-    setRefreshTrigger((prev) => prev + 1);
+    startNewRound();
   };
 
   return (
@@ -383,6 +343,15 @@ function GameContent() {
   );
 }
 
+// Remounts the game when the match changes so a new round is picked
+function GameRoute() {
+  const searchParams = useSearchParams();
+  const matchKey = ['matchId', 'promptId', 'position']
+    .map((name) => searchParams.get(name) ?? '')
+    .join('|');
+  return <GameContent key={matchKey} />;
+}
+
 export default function GamePage() {
   return (
     <Suspense
@@ -392,7 +361,7 @@ export default function GamePage() {
         </div>
       }
     >
-      <GameContent />
+      <GameRoute />
     </Suspense>
   );
 }
